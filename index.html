@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI SQL Database App</title>
+    <meta name="description" content="Interact with your database using natural language powered by AI">
+    
+    <!-- CSS Files -->
+    <link rel="stylesheet" href="frontend/css/styles.css">
+    <link rel="stylesheet" href="frontend/css/components.css">
+    <link rel="stylesheet" href="frontend/css/ai-interface.css">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h3>Loading AI SQL Database App...</h3>
+            <p>Initializing AI model and database connection</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="logo-section">
+                <img src="frontend/assets/images/icons/database-icon.svg" alt="Database Icon" class="logo-icon">
+                <h1>AI SQL Database</h1>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-view="chat">
+                    <i class="fas fa-comments"></i>
+                    Chat
+                </button>
+                <button class="nav-btn" data-view="database">
+                    <i class="fas fa-database"></i>
+                    Database
+                </button>
+                <button class="nav-btn" data-view="analytics">
+                    <i class="fas fa-chart-line"></i>
+                    Analytics
+                </button>
+                <button class="nav-btn" data-view="settings">
+                    <i class="fas fa-cog"></i>
+                    Settings
+                </button>
+            </nav>
+            <div class="header-actions">
+                <button class="btn-icon" id="themeToggle" title="Toggle Theme">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="btn-icon" id="helpButton" title="Help">
+                    <i class="fas fa-question-circle"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Application Container -->
+    <main class="app-main">
+        <!-- Chat View -->
+        <section id="chatView" class="view active">
+            <div class="chat-container">
+                <!-- Chat Header -->
+                <div class="chat-header">
+                    <div class="ai-avatar">
+                        <img src="frontend/assets/images/ai-avatar.png" alt="AI Assistant">
+                    </div>
+                    <div class="chat-info">
+                        <h3>AI Database Assistant</h3>
+                        <p class="status" id="connectionStatus">Connected to database</p>
+                    </div>
+                    <div class="chat-actions">
+                        <button class="btn-secondary" id="clearChat">
+                            <i class="fas fa-trash"></i>
+                            Clear Chat
+                        </button>
+                        <button class="btn-secondary" id="exportChat">
+                            <i class="fas fa-download"></i>
+                            Export
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chat Messages -->
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message ai-message">
+                        <div class="message-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            <p>Hello! I'm your AI database assistant. You can ask me questions about your data using natural language, and I'll help you generate SQL queries and analyze results.</p>
+                            <div class="message-suggestions">
+                                <button class="suggestion-btn">Show me all tables</button>
+                                <button class="suggestion-btn">What's in the users table?</button>
+                                <button class="suggestion-btn">Find customers from last month</button>
+                            </div>
+                        </div>
+                        <div class="message-time">Just now</div>
+                    </div>
+                </div>
+
+                <!-- Chat Input -->
+                <div class="chat-input-container">
+                    <div class="input-wrapper">
+                        <textarea 
+                            id="chatInput" 
+                            placeholder="Ask me anything about your database..."
+                            rows="1"
+                            maxlength="1000"
+                        ></textarea>
+                        <div class="input-actions">
+                            <button class="btn-icon" id="attachFile" title="Attach File">
+                                <i class="fas fa-paperclip"></i>
+                            </button>
+                            <button class="btn-primary" id="sendMessage" disabled>
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="input-footer">
+                        <span class="character-count">0/1000</span>
+                        <span class="typing-indicator" id="typingIndicator" style="display: none;">
+                            <i class="fas fa-circle"></i>
+                            <i class="fas fa-circle"></i>
+                            <i class="fas fa-circle"></i>
+                            AI is typing...
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Database View -->
+        <section id="databaseView" class="view">
+            <div class="database-container">
+                <div class="database-header">
+                    <h2>Database Explorer</h2>
+                    <div class="database-actions">
+                        <button class="btn-primary" id="refreshTables">
+                            <i class="fas fa-sync-alt"></i>
+                            Refresh
+                        </button>
+                        <button class="btn-secondary" id="addTable">
+                            <i class="fas fa-plus"></i>
+                            Add Table
+                        </button>
+                    </div>
+                </div>
+
+                <div class="database-content">
+                    <div class="tables-sidebar">
+                        <h3>Tables</h3>
+                        <div id="tablesList" class="tables-list">
+                            <!-- Tables will be loaded dynamically -->
+                        </div>
+                    </div>
+
+                    <div class="table-view">
+                        <div class="table-header">
+                            <h3 id="currentTableName">Select a table</h3>
+                            <div class="table-actions">
+                                <button class="btn-secondary" id="addRecord">
+                                    <i class="fas fa-plus"></i>
+                                    Add Record
+                                </button>
+                                <button class="btn-secondary" id="exportTable">
+                                    <i class="fas fa-download"></i>
+                                    Export
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="table-content">
+                            <div id="tableData" class="table-data">
+                                <!-- Table data will be loaded dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analytics View -->
+        <section id="analyticsView" class="view">
+            <div class="analytics-container">
+                <div class="analytics-header">
+                    <h2>Database Analytics</h2>
+                    <div class="analytics-actions">
+                        <select id="analyticsTimeframe" class="select-input">
+                            <option value="24h">Last 24 Hours</option>
+                            <option value="7d">Last 7 Days</option>
+                            <option value="30d">Last 30 Days</option>
+                            <option value="90d">Last 90 Days</option>
+                        </select>
+                        <button class="btn-primary" id="generateReport">
+                            <i class="fas fa-chart-bar"></i>
+                            Generate Report
+                        </button>
+                    </div>
+                </div>
+
+                <div class="analytics-content">
+                    <div class="analytics-grid">
+                        <div class="analytics-card">
+                            <div class="card-header">
+                                <h4>Query Performance</h4>
+                                <i class="fas fa-tachometer-alt"></i>
+                            </div>
+                            <div class="card-content">
+                                <canvas id="performanceChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="analytics-card">
+                            <div class="card-header">
+                                <h4>Data Insights</h4>
+                                <i class="fas fa-lightbulb"></i>
+                            </div>
+                            <div class="card-content" id="insightsContent">
+                                <!-- AI-generated insights will appear here -->
+                            </div>
+                        </div>
+
+                        <div class="analytics-card">
+                            <div class="card-header">
+                                <h4>Database Statistics</h4>
+                                <i class="fas fa-info-circle"></i>
+                            </div>
+                            <div class="card-content">
+                                <div class="stats-grid" id="databaseStats">
+                                    <!-- Database statistics will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Settings View -->
+        <section id="settingsView" class="view">
+            <div class="settings-container">
+                <div class="settings-header">
+                    <h2>Settings</h2>
+                </div>
+
+                <div class="settings-content">
+                    <div class="settings-section">
+                        <h3>Database Configuration</h3>
+                        <div class="setting-group">
+                            <label for="databaseUrl">Database URL</label>
+                            <input type="text" id="databaseUrl" class="text-input" placeholder="sqlite:///./app.db">
+                        </div>
+                        <div class="setting-group">
+                            <label for="maxConnections">Max Connections</label>
+                            <input type="number" id="maxConnections" class="text-input" value="10" min="1" max="100">
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>AI Model Settings</h3>
+                        <div class="setting-group">
+                            <label for="modelTemperature">Temperature</label>
+                            <input type="range" id="modelTemperature" min="0" max="1" step="0.1" value="0.7">
+                            <span id="temperatureValue">0.7</span>
+                        </div>
+                        <div class="setting-group">
+                            <label for="maxTokens">Max Tokens</label>
+                            <input type="number" id="maxTokens" class="text-input" value="512" min="50" max="2048">
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3>Interface Preferences</h3>
+                        <div class="setting-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="darkMode" checked>
+                                <span class="checkmark"></span>
+                                Dark Mode
+                            </label>
+                        </div>
+                        <div class="setting-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="autoSave" checked>
+                                <span class="checkmark"></span>
+                                Auto-save Chat History
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-actions">
+                        <button class="btn-secondary" id="resetSettings">Reset to Default</button>
+                        <button class="btn-primary" id="saveSettings">Save Settings</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <div id="helpModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Help & Documentation</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="help-section">
+                    <h4>Getting Started</h4>
+                    <p>Use natural language to interact with your database. For example:</p>
+                    <ul>
+                        <li>"Show me all users"</li>
+                        <li>"Find customers from New York"</li>
+                        <li>"What's the average order value?"</li>
+                    </ul>
+                </div>
+                <div class="help-section">
+                    <h4>Features</h4>
+                    <ul>
+                        <li><strong>Chat:</strong> Natural language database queries</li>
+                        <li><strong>Database:</strong> Visual database exploration</li>
+                        <li><strong>Analytics:</strong> AI-powered insights and reports</li>
+                        <li><strong>Settings:</strong> Customize your experience</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- File Input (hidden) -->
+    <input type="file" id="fileInput" accept=".sql,.csv,.json" style="display: none;">
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- JavaScript Files -->
+    <script src="frontend/js/utils.js"></script>
+    <script src="frontend/js/api-client.js"></script>
+    <script src="frontend/js/database.js"></script>
+    <script src="frontend/js/ai-interface.js"></script>
+    <script src="frontend/js/app.js"></script>
+</body>
+</html>
